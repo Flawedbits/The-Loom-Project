@@ -7,6 +7,35 @@ public class RealityAppearance : MonoBehaviour
     [SerializeField] private GameObject[] realityBVisuals = new GameObject[0];
     [SerializeField] private RendererMaterialSet[] rendererMaterials = new RendererMaterialSet[0];
 
+    public bool HasConfiguredAppearance
+    {
+        get
+        {
+            if (HasAssignedVisual(realityAVisuals) || HasAssignedVisual(realityBVisuals))
+            {
+                return true;
+            }
+
+            if (rendererMaterials == null)
+            {
+                return false;
+            }
+
+            foreach (RendererMaterialSet materialSet in rendererMaterials)
+            {
+                if (materialSet != null &&
+                    materialSet.target != null &&
+                    ((materialSet.realityAMaterials != null && materialSet.realityAMaterials.Length > 0) ||
+                     (materialSet.realityBMaterials != null && materialSet.realityBMaterials.Length > 0)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     [System.Serializable]
     private class RendererMaterialSet
     {
@@ -75,5 +104,23 @@ public class RealityAppearance : MonoBehaviour
                 visual.SetActive(active);
             }
         }
+    }
+
+    private static bool HasAssignedVisual(GameObject[] visuals)
+    {
+        if (visuals == null)
+        {
+            return false;
+        }
+
+        foreach (GameObject visual in visuals)
+        {
+            if (visual != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

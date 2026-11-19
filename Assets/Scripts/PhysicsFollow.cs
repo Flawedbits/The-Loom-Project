@@ -20,6 +20,8 @@ public class PhysicsFollow : MonoBehaviour
     private Vector3 previousTargetPosition;
     private Quaternion previousTargetRotation;
     private readonly List<ColliderLayerState> originalColliderLayers = new List<ColliderLayerState>();
+    private readonly List<RendererState> originalRendererStates = new List<RendererState>();
+    private bool isRealityBObject;
 
     private struct CollisionIgnoreState
     {
@@ -34,10 +36,21 @@ public class PhysicsFollow : MonoBehaviour
         public int layer;
     }
 
-    public void Initialize(Transform target, Rigidbody targetRigidbody, Collider[] playerColliders)
+    private struct RendererState
+    {
+        public Renderer renderer;
+        public bool forceRenderingOff;
+    }
+
+    public void Initialize(
+        Transform target,
+        Rigidbody targetRigidbody,
+        Collider[] playerColliders,
+        bool isRealityBObject)
     {
         follow = target;
         rb = targetRigidbody;
+        this.isRealityBObject = isRealityBObject;
         previousTargetPosition = follow.position;
         previousTargetRotation = follow.rotation;
         previousInterpolation = rb.interpolation;
@@ -86,6 +99,32 @@ public class PhysicsFollow : MonoBehaviour
                 layer = colliderObject.layer
             });
             colliderObject.layer = LayerMask.NameToLayer("Ignore Raycast");
+        }
+
+        foreach (Renderer objectRenderer in rb.GetComponentsInChildren<Renderer>(true))
+        {
+            if (objectRenderer == null)
+            {
+                continue;
+            }
+
+            originalRendererStates.Add(new RendererState
+            {
+                renderer = objectRenderer,
+                forceRenderingOff = objectRenderer.forceRenderingOff
+            });
+        }
+
+        RealityAppearance appearance = rb.GetComponentInParent<RealityAppearance>();
+        if (appearance == null)
+        {
+            appearance = rb.GetComponentInChildren<RealityAppearance>(true);
+        }
+
+        if (appearance == null || !appearance.HasConfiguredAppearance)
+        {
+            QuantumGoggles.RealityChanged += ApplyRealityVisibility;
+            ApplyRealityVisibility(QuantumGoggles.IsRealityBActive);
         }
     }
 
@@ -145,6 +184,15 @@ public class PhysicsFollow : MonoBehaviour
             }
         }
         originalColliderLayers.Clear();
+        QuantumGoggles.RealityChanged -= ApplyRealityVisibility;
+        foreach (RendererState state in originalRendererStates)
+        {
+            if (state.renderer != null)
+            {
+                state.renderer.forceRenderingOff = state.forceRenderingOff;
+            }
+        }
+        originalRendererStates.Clear();
         follow = null;
         rb = null;
         enabled = false;
@@ -169,5 +217,18 @@ public class PhysicsFollow : MonoBehaviour
         }
 
         return axis * (angle * Mathf.Deg2Rad / deltaTime);
+    }
+
+    private void ApplyRealityVisibility(bool realityBActive)
+    {
+        bool hiddenInActiveReality = isRealityBObject != realityBActive;
+        foreach (RendererState state in originalRendererStates)
+        {
+            if (state.renderer != null)
+            {
+                state.renderer.forceRenderingOff =
+                    state.forceRenderingOff || hiddenInActiveReality;
+            }
+        }
     }
 }

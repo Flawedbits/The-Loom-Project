@@ -8,21 +8,21 @@ public class PickUpController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float maxHoldDistance = 3.5f;
     [SerializeField, Min(0f)] private float maxHoldDistanceGracePeriod = 0.75f;
 
-    private static HeldObject heldRealityA = new HeldObject();
-    private static HeldObject heldRealityB = new HeldObject();
+    private static HeldObject heldObject = new HeldObject();
 
     private QuantumGoggles quantumGoggles;
     private Transform parallelHoldArea;
     private int realityALayer = -1;
     private int realityBLayer = -1;
 
-    public static bool beingHeld => heldRealityA.Rigidbody != null || heldRealityB.Rigidbody != null;
+    public static bool beingHeld => heldObject.Rigidbody != null;
 
     private sealed class HeldObject
     {
         public Rigidbody Rigidbody;
         public PhysicsFollow Follow;
         public Transform PlayerRoot;
+        public Transform HoldArea;
         public float DistanceExceededTime;
     }
 
@@ -45,24 +45,22 @@ public class PickUpController : MonoBehaviour
             return;
         }
 
+        if (beingHeld)
+        {
+            DropObject();
+            return;
+        }
+
         bool realityBFirst = quantumGoggles != null && quantumGoggles.GogglesOn;
         if (TryInteractWithReality(realityBFirst))
         {
             return;
         }
-
-        if (beingHeld)
-        {
-            DropObject();
-        }
     }
 
     private void FixedUpdate()
     {
-        UpdateHeldObject(heldRealityA, holdArea, transform.root);
-        UpdateHeldObject(heldRealityB, parallelHoldArea, quantumGoggles != null
-            ? quantumGoggles.ParallelBody
-            : null);
+        UpdateHeldObject(heldObject);
     }
 
     private bool TryInteractWithReality(bool realityBFirst)
@@ -153,16 +151,9 @@ public class PickUpController : MonoBehaviour
 
     private bool ToggleHeldObject(Rigidbody targetRigidbody, bool isRealityBObject)
     {
-        HeldObject heldObject = isRealityBObject ? heldRealityB : heldRealityA;
-        if (heldObject.Rigidbody == targetRigidbody)
-        {
-            DropHeldObject(heldObject);
-            return true;
-        }
-
         if (heldObject.Rigidbody != null)
         {
-            DropHeldObject(heldObject);
+            return true;
         }
 
         Transform targetHoldArea = isRealityBObject ? parallelHoldArea : holdArea;
@@ -177,16 +168,18 @@ public class PickUpController : MonoBehaviour
 
         heldObject.Rigidbody = targetRigidbody;
         heldObject.PlayerRoot = targetPlayerRoot;
+        heldObject.HoldArea = targetHoldArea;
         heldObject.Follow = targetRigidbody.gameObject.AddComponent<PhysicsFollow>();
         heldObject.Follow.Initialize(
             targetHoldArea,
             targetRigidbody,
-            targetPlayerRoot.GetComponentsInChildren<Collider>(true));
+            targetPlayerRoot.GetComponentsInChildren<Collider>(true),
+            isRealityBObject);
         heldObject.DistanceExceededTime = 0f;
         return true;
     }
 
-    private void UpdateHeldObject(HeldObject heldObject, Transform targetHoldArea, Transform playerRoot)
+    private void UpdateHeldObject(HeldObject heldObject)
     {
         if (heldObject.Rigidbody == null)
         {
@@ -194,8 +187,8 @@ public class PickUpController : MonoBehaviour
             return;
         }
 
-        Transform distanceReference = heldObject.PlayerRoot != null ? heldObject.PlayerRoot : playerRoot;
-        if (targetHoldArea == null ||
+        Transform distanceReference = heldObject.PlayerRoot;
+        if (heldObject.HoldArea == null ||
             distanceReference == null ||
             (heldObject.Rigidbody.worldCenterOfMass - distanceReference.position).sqrMagnitude >
             maxHoldDistance * maxHoldDistance)
@@ -214,8 +207,7 @@ public class PickUpController : MonoBehaviour
 
     public static void DropObject()
     {
-        DropHeldObject(heldRealityA);
-        DropHeldObject(heldRealityB);
+        DropHeldObject(heldObject);
     }
 
     private static void DropHeldObject(HeldObject heldObject)
@@ -232,7 +224,6 @@ public class PickUpController : MonoBehaviour
             Destroy(heldObject.Follow);
         }
         ClearHeldObject(heldObject);
-        ClearHeldObject(heldObject);
     }
 
     private static void ClearHeldObject(HeldObject heldObject)
@@ -240,6 +231,7 @@ public class PickUpController : MonoBehaviour
         heldObject.Rigidbody = null;
         heldObject.Follow = null;
         heldObject.PlayerRoot = null;
+        heldObject.HoldArea = null;
         heldObject.DistanceExceededTime = 0f;
     }
 

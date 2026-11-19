@@ -11,6 +11,9 @@ public class QuantumGoggles : MonoBehaviour
     private const string RealityBLayerName = "RealityB";
     private const string RealityBPlayerLayerName = "RealityBPlayer";
 
+    [SerializeField, Tooltip("Keeps the player bodies at the same position in both realities.")]
+    private bool keepBodiesTogether;
+
     private Camera playerCamera;
     private Transform cameraHolder;
     private SurfCharacter movementController;
@@ -133,6 +136,12 @@ public class QuantumGoggles : MonoBehaviour
         }
 
         parallelBody.transform.rotation = transform.rotation;
+        if (keepBodiesTogether)
+        {
+            Transform activeBody = GogglesOn ? parallelBody.transform : transform;
+            Transform inactiveBody = GogglesOn ? transform : parallelBody.transform;
+            inactiveBody.position = activeBody.position;
+        }
 
         parallelHoldArea.SetPositionAndRotation(
             GetParallelInteractionOrigin() +
