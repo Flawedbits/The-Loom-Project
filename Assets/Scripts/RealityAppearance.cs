@@ -7,6 +7,8 @@ public class RealityAppearance : MonoBehaviour
     [SerializeField] private GameObject[] realityBVisuals = new GameObject[0];
     [SerializeField] private RendererMaterialSet[] rendererMaterials = new RendererMaterialSet[0];
 
+    private Renderer targetRenderer;
+
     public bool HasConfiguredAppearance
     {
         get
@@ -16,7 +18,7 @@ public class RealityAppearance : MonoBehaviour
                 return true;
             }
 
-            if (rendererMaterials == null)
+            if (rendererMaterials == null || GetComponent<Renderer>() == null)
             {
                 return false;
             }
@@ -24,9 +26,9 @@ public class RealityAppearance : MonoBehaviour
             foreach (RendererMaterialSet materialSet in rendererMaterials)
             {
                 if (materialSet != null &&
-                    materialSet.target != null &&
                     ((materialSet.realityAMaterials != null && materialSet.realityAMaterials.Length > 0) ||
-                     (materialSet.realityBMaterials != null && materialSet.realityBMaterials.Length > 0)))
+                     (materialSet.realityBMaterials != null && materialSet.realityBMaterials.Length > 0) ||
+                     materialSet.overrideAlbedoColor))
                 {
                     return true;
                 }
@@ -39,21 +41,52 @@ public class RealityAppearance : MonoBehaviour
     [System.Serializable]
     private class RendererMaterialSet
     {
-        public Renderer target;
         public Material[] realityAMaterials = new Material[0];
         public Material[] realityBMaterials = new Material[0];
+        public bool overrideAlbedoColor;
+        public Color realityAAlbedo = Color.white;
+        public Color realityBAlbedo = Color.white;
 
         [System.NonSerialized] public Material[] originalMaterials;
+        [System.NonSerialized] public MaterialPropertyBlock propertyBlock;
     }
 
     private void Awake()
     {
+        targetRenderer = GetComponent<Renderer>();
+        if (rendererMaterials == null)
+        {
+            return;
+        }
+
+        bool hasRendererMaterialSettings = false;
+
         foreach (RendererMaterialSet materialSet in rendererMaterials)
         {
-            if (materialSet.target != null)
+            if (materialSet == null)
             {
-                materialSet.originalMaterials = materialSet.target.sharedMaterials;
+                continue;
             }
+
+            if ((materialSet.realityAMaterials != null && materialSet.realityAMaterials.Length > 0) ||
+                (materialSet.realityBMaterials != null && materialSet.realityBMaterials.Length > 0) ||
+                materialSet.overrideAlbedoColor)
+            {
+                hasRendererMaterialSettings = true;
+            }
+
+            if (targetRenderer != null)
+            {
+                materialSet.originalMaterials = targetRenderer.sharedMaterials;
+                materialSet.propertyBlock = new MaterialPropertyBlock();
+            }
+        }
+
+        if (hasRendererMaterialSettings && targetRenderer == null)
+        {
+            Debug.LogError(
+                "RealityAppearance has renderer materials configured, but this GameObject has no Renderer component.",
+                this);
         }
     }
 
@@ -73,9 +106,14 @@ public class RealityAppearance : MonoBehaviour
         SetVisuals(realityAVisuals, !realityBActive);
         SetVisuals(realityBVisuals, realityBActive);
 
+        if (rendererMaterials == null)
+        {
+            return;
+        }
+
         foreach (RendererMaterialSet materialSet in rendererMaterials)
         {
-            if (materialSet.target == null)
+            if (materialSet == null || targetRenderer == null)
             {
                 continue;
             }
@@ -83,14 +121,34 @@ public class RealityAppearance : MonoBehaviour
             Material[] selectedMaterials = realityBActive
                 ? materialSet.realityBMaterials
                 : materialSet.realityAMaterials;
-            if (selectedMaterials.Length == 0)
+            if (selectedMaterials == null || selectedMaterials.Length == 0)
             {
                 selectedMaterials = materialSet.originalMaterials;
             }
 
             if (selectedMaterials != null)
             {
-                materialSet.target.sharedMaterials = selectedMaterials;
+                targetRenderer.sharedMaterials = selectedMaterials;
+            }
+
+            if (materialSet.overrideAlbedoColor)
+            {
+                if (materialSet.propertyBlock == null)
+                {
+                    materialSet.propertyBlock = new MaterialPropertyBlock();
+                }
+
+                materialSet.propertyBlock.Clear();
+                Color albedo = realityBActive
+                    ? materialSet.realityBAlbedo
+                    : materialSet.realityAAlbedo;
+                materialSet.propertyBlock.SetColor("_BaseColor", albedo);
+                materialSet.propertyBlock.SetColor("_Color", albedo);
+                targetRenderer.SetPropertyBlock(materialSet.propertyBlock);
+            }
+            else
+            {
+                targetRenderer.SetPropertyBlock(null);
             }
         }
     }
