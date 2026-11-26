@@ -1,6 +1,7 @@
 using Fragsurf.Movement;
 using System;
 using UnityEngine;
+using UnityEngine.Video;
 
 [DefaultExecutionOrder(-100)]
 [DisallowMultipleComponent]
@@ -13,6 +14,8 @@ public class QuantumGoggles : MonoBehaviour
 
     [SerializeField, Tooltip("Keeps the player bodies at the same position in both realities.")]
     private bool keepBodiesTogether;
+    [SerializeField] private Canvas realityBCanvas;
+    [SerializeField] private VideoPlayer realityBVideoPlayer;
 
     private Camera playerCamera;
     private Transform cameraHolder;
@@ -71,6 +74,13 @@ public class QuantumGoggles : MonoBehaviour
         cameraHolder = playerAiming.transform;
         cameraHolderLocalPosition = cameraHolder.localPosition;
         cameraHolderLocalRotation = cameraHolder.localRotation;
+        ResolveRealityBCanvas();
+        ConfigureRealityBVideoLoop();
+        if (realityBCanvas == null)
+        {
+            Debug.LogError("QuantumGoggles requires the Reality B goggles Canvas.", this);
+        }
+
         realityALayer = LayerMask.NameToLayer(RealityALayerName);
         realityBLayer = LayerMask.NameToLayer(RealityBLayerName);
         realityBPlayerLayer = LayerMask.NameToLayer(RealityBPlayerLayerName);
@@ -216,11 +226,52 @@ public class QuantumGoggles : MonoBehaviour
         cameraHolder.localPosition = cameraHolderLocalPosition;
         cameraHolder.localRotation = cameraHolderLocalRotation;
         playerCamera.cullingMask = gogglesOn ? realityBCullingMask : realityACullingMask;
+        SetRealityBCanvasActive(gogglesOn);
 
         bool movementEnabled = movementWasEnabled && !gogglesOn;
         movementController.enabled = movementEnabled;
         parallelMovementController.enabled = movementEnabled;
         RealityChanged?.Invoke(gogglesOn);
+    }
+
+    private void SetRealityBCanvasActive(bool active)
+    {
+        if (realityBCanvas != null && realityBCanvas.gameObject.activeSelf != active)
+        {
+            realityBCanvas.gameObject.SetActive(active);
+        }
+    }
+
+    private void ResolveRealityBCanvas()
+    {
+        if (realityBCanvas != null)
+        {
+            return;
+        }
+
+        foreach (Canvas candidate in FindObjectsOfType<Canvas>(true))
+        {
+            string canvasName = candidate.gameObject.name;
+            if (canvasName.IndexOf("Googles", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                canvasName.IndexOf("Goggles", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                realityBCanvas = candidate;
+                return;
+            }
+        }
+    }
+
+    private void ConfigureRealityBVideoLoop()
+    {
+        if (realityBVideoPlayer == null && realityBCanvas != null)
+        {
+            realityBVideoPlayer = realityBCanvas.GetComponentInChildren<VideoPlayer>(true);
+        }
+
+        if (realityBVideoPlayer != null)
+        {
+            realityBVideoPlayer.isLooping = true;
+        }
     }
 
     private void CreateParallelBody()
@@ -279,6 +330,7 @@ public class QuantumGoggles : MonoBehaviour
 
         GogglesOn = false;
         IsRealityBActive = false;
+        SetRealityBCanvasActive(false);
         if (gameObject.activeInHierarchy)
         {
             cameraHolder.SetParent(transform, false);

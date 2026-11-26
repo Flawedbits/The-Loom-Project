@@ -173,7 +173,7 @@ public class fadeInOut : MonoBehaviour
             SoundMusic.musicVolume = SaveData.loadVolumeFromJson()[0];
         }
         MainMenu.gameStarted = false;
-        SceneManager.LoadScene("Scenes/Mind/Mind");
+        SceneManager.LoadScene("Scenes/Levels/Level1");
     }
 
     public static IEnumerator Wait(float waitTime)

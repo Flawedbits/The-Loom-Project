@@ -44,7 +44,15 @@ public class PauseMenu : MonoBehaviour
     public void Resume()
     {
         pauseMenuUi.SetActive(false);
-        GUIPanel.SetActive(true);
+        if (GUIPanel != null)
+        {
+            GUIPanel.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("PauseMenu requires a GUIPanel reference to resume its UI.", this);
+        }
+
         ambientAudio.volume = musicVolume;
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.Locked;
@@ -56,7 +64,15 @@ public class PauseMenu : MonoBehaviour
     void Pause()
     {
         pauseMenuUi.SetActive(true);
-        GUIPanel.SetActive(false);
+        if (GUIPanel != null)
+        {
+            GUIPanel.SetActive(false);
+        }
+        else
+        {
+            Debug.LogError("PauseMenu requires a GUIPanel reference to hide its gameplay UI.", this);
+        }
+
         if (ambientAudio.volume > 0.25f)
         {
             ambientAudio.volume = 0.25f;

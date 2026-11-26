@@ -5,6 +5,7 @@ public class PickUpController : MonoBehaviour
     [SerializeField] private Transform holdArea;
     [SerializeField] private LayerMask pickupLayerMask;
     [SerializeField] private float pickupRange = 5f;
+    [SerializeField, Min(0.1f)] private float npcInteractionRange = 3f;
     [SerializeField, Min(0.1f)] private float maxHoldDistance = 3.5f;
     [SerializeField, Min(0f)] private float maxHoldDistanceGracePeriod = 0.75f;
 
@@ -40,7 +41,17 @@ public class PickUpController : MonoBehaviour
 
     private void Update()
     {
-        if (!Input.GetKeyDown(CustomInputManager.IM.grab))
+        KeyCode interactionKey = CustomInputManager.IM != null
+            ? CustomInputManager.IM.grab
+            : KeyCode.E;
+        bool interactionPressed =
+            Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(interactionKey);
+        if (Time.timeScale <= 0f || !interactionPressed)
+        {
+            return;
+        }
+
+        if (TryStartNpcDialogue())
         {
             return;
         }
@@ -61,6 +72,65 @@ public class PickUpController : MonoBehaviour
     private void FixedUpdate()
     {
         UpdateHeldObject(heldObject);
+    }
+
+    private bool TryStartNpcDialogue()
+    {
+        NPCDialogue targetDialogue = null;
+        float bestAlignment = 0.7f;
+        Vector3 origin = transform.position;
+
+        foreach (NPCDialogue dialogue in FindObjectsByType<NPCDialogue>(
+                     FindObjectsInactive.Exclude,
+                     FindObjectsSortMode.None))
+        {
+            if (dialogue == null || !dialogue.isActiveAndEnabled)
+            {
+                continue;
+            }
+
+            Vector3 targetPosition = dialogue.transform.position + Vector3.up * 0.5f;
+            Vector3 toTarget = targetPosition - origin;
+            float distance = toTarget.magnitude;
+            if (distance <= 0f || distance > npcInteractionRange)
+            {
+                continue;
+            }
+
+            Vector3 direction = toTarget / distance;
+            float alignment = Vector3.Dot(transform.forward, direction);
+            if (alignment <= bestAlignment)
+            {
+                continue;
+            }
+
+            if (Physics.Raycast(
+                    origin,
+                    direction,
+                    out RaycastHit hit,
+                    distance,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) &&
+                hit.collider.GetComponentInParent<NPCDialogue>() != dialogue)
+            {
+                continue;
+            }
+
+            targetDialogue = dialogue;
+            bestAlignment = alignment;
+        }
+
+        if (targetDialogue == null)
+        {
+            return false;
+        }
+
+        if (!targetDialogue.BeginDialogue())
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private bool TryInteractWithReality(bool realityBFirst)
@@ -127,7 +197,8 @@ public class PickUpController : MonoBehaviour
         }
 
         targetRigidbody = hit.rigidbody;
-        return targetRigidbody != null;
+        return targetRigidbody != null &&
+               hit.collider.GetComponentInParent<HoldableObject>() != null;
     }
 
     private bool TryRaycastRealityB(Vector3 origin, Vector3 direction, out Rigidbody targetRigidbody)
@@ -146,7 +217,8 @@ public class PickUpController : MonoBehaviour
         }
 
         targetRigidbody = hit.rigidbody;
-        return targetRigidbody != null;
+        return targetRigidbody != null &&
+               hit.collider.GetComponentInParent<HoldableObject>() != null;
     }
 
     private bool ToggleHeldObject(Rigidbody targetRigidbody, bool isRealityBObject)

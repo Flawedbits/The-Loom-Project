@@ -217,6 +217,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 55
   pickupRange: 4
+  npcInteractionRange: 3
 --- !u!1 &2738442850590307570
 GameObject:
   m_ObjectHideFlags: 0
