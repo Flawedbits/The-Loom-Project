@@ -9,7 +9,11 @@ public class NPCDialogue : MonoBehaviour
     private class DialogueLine
     {
         [TextArea] public string realityA;
+        [Tooltip("Optional voice for the reality A text.")]
+        public AudioClip realityAVoice;
         [TextArea] public string realityB;
+        [Tooltip("Optional voice for the reality B text.")]
+        public AudioClip realityBVoice;
     }
 
     private const float FadeDuration = 1f;
@@ -19,16 +23,32 @@ public class NPCDialogue : MonoBehaviour
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private DialogueLine[] dialogueLines = new DialogueLine[0];
 
+    [Header("Voice")]
+    [SerializeField, Range(0f, 1f)] private float voiceVolume = 1f;
+    [Tooltip("Where the voice comes from, relative to the NPC (e.g. its head height).")]
+    [SerializeField] private Vector3 voiceOffset = new Vector3(0f, 1.6f, 0f);
+    [Tooltip("Within this distance the voice is at full volume.")]
+    [SerializeField, Min(0.1f)] private float fullVolumeDistance = 2f;
+    [Tooltip("Beyond this distance the voice can't be heard.")]
+    [SerializeField, Min(0.2f)] private float hearingDistance = 15f;
+    [Tooltip("Keeps the text on screen at least until the voice line has finished.")]
+    [SerializeField] private bool keepTextWhileVoicePlays = true;
+
     private int currentLineIndex;
     private bool hasStartedDialogue;
     private bool isRealityBActive;
     private float elapsedDisplayTime;
     private Color originalTextColor;
+    private AudioSource voiceSource;
+    private float currentVisibleDuration;
+    private bool voicePausedByGame;
 
     public bool IsDialogueOpen { get; private set; }
 
     private void Awake()
     {
+        CreateVoiceSource();
+
         if (dialogueText == null)
         {
             Debug.LogError("NPCDialogue requires a dialogue text reference.", this);
@@ -58,20 +78,88 @@ public class NPCDialogue : MonoBehaviour
         QuantumGoggles.RealityChanged -= ApplyReality;
     }
 
+    private void CreateVoiceSource()
+    {
+        var voiceObject = new GameObject("Voice");
+        voiceObject.transform.SetParent(transform, false);
+        voiceObject.transform.localPosition = voiceOffset;
+        voiceSource = voiceObject.AddComponent<AudioSource>();
+        voiceSource.playOnAwake = false;
+        voiceSource.loop = false;
+        voiceSource.spatialBlend = 1f;                      // 3D: comes from the NPC
+        voiceSource.rolloffMode = AudioRolloffMode.Linear;  // silent past Hearing Distance
+        voiceSource.minDistance = fullVolumeDistance;
+        voiceSource.maxDistance = Mathf.Max(hearingDistance, fullVolumeDistance + 0.1f);
+        voiceSource.dopplerLevel = 0f;
+        voiceSource.volume = voiceVolume;
+    }
+
+    private AudioClip CurrentVoice()
+    {
+        if (dialogueLines == null || currentLineIndex < 0 || currentLineIndex >= dialogueLines.Length ||
+            dialogueLines[currentLineIndex] == null)
+        {
+            return null;
+        }
+
+        DialogueLine line = dialogueLines[currentLineIndex];
+        return isRealityBActive ? line.realityBVoice : line.realityAVoice;
+    }
+
+    private void PlayCurrentVoice()
+    {
+        if (voiceSource == null)
+        {
+            return;
+        }
+
+        voiceSource.Stop();
+        AudioClip clip = CurrentVoice();
+        currentVisibleDuration = visibleDuration;
+        if (clip == null)
+        {
+            return;
+        }
+
+        voiceSource.clip = clip;
+        voiceSource.volume = voiceVolume;
+        voiceSource.Play();
+
+        if (keepTextWhileVoicePlays)
+        {
+            currentVisibleDuration = Mathf.Max(visibleDuration, elapsedDisplayTime + clip.length);
+        }
+    }
+
     private void Update()
     {
+        // Voice pauses with the game (pause menu sets timeScale to 0).
+        if (voiceSource != null)
+        {
+            if (Time.timeScale <= 0f && voiceSource.isPlaying)
+            {
+                voiceSource.Pause();
+                voicePausedByGame = true;
+            }
+            else if (Time.timeScale > 0f && voicePausedByGame)
+            {
+                voiceSource.UnPause();
+                voicePausedByGame = false;
+            }
+        }
+
         if (!IsDialogueOpen)
         {
             return;
         }
 
         elapsedDisplayTime += Time.deltaTime;
-        float fadeProgress = Mathf.Clamp01((elapsedDisplayTime - visibleDuration) / FadeDuration);
+        float fadeProgress = Mathf.Clamp01((elapsedDisplayTime - currentVisibleDuration) / FadeDuration);
         Color textColor = originalTextColor;
         textColor.a *= 1f - fadeProgress;
         dialogueText.color = textColor;
 
-        if (elapsedDisplayTime >= visibleDuration + FadeDuration)
+        if (elapsedDisplayTime >= currentVisibleDuration + FadeDuration)
         {
             EndDialogue();
         }
@@ -109,6 +197,7 @@ public class NPCDialogue : MonoBehaviour
         IsDialogueOpen = true;
         elapsedDisplayTime = 0f;
         ShowCurrentLine(lineText);
+        PlayCurrentVoice();
         return true;
     }
 
@@ -118,6 +207,7 @@ public class NPCDialogue : MonoBehaviour
         if (IsDialogueOpen && dialogueText != null)
         {
             ShowCurrentLineText();
+            PlayCurrentVoice(); // the other reality's voice for the same line
         }
     }
 
