@@ -23,6 +23,12 @@ public class LevelEndEffects : MonoBehaviour
     [Tooltip("Seconds between one explosion and the next (0 = all at once).")]
     [SerializeField, Min(0f)] private float timeBetweenExplosions = 0.25f;
 
+    [Header("Reality B")]
+    [Tooltip("Before anything explodes, the goggles are put on (reality B view) and can't be taken off.")]
+    [SerializeField] private bool forceRealityB = true;
+    [Tooltip("Seconds to wait after switching to reality B before the rest starts.")]
+    [SerializeField, Min(0f)] private float waitAfterRealityB = 0.5f;
+
     [Header("Make the player watch")]
     [Tooltip("Turns the player's view to the exploding objects and ignores the mouse meanwhile.")]
     [SerializeField] private bool forceLookAtExplosions = true;
@@ -120,6 +126,24 @@ public class LevelEndEffects : MonoBehaviour
             QuantumGoggles.LockControls(true);
         }
 
+        // Switch to the reality B view first, and keep it there.
+        QuantumGoggles goggles = forceRealityB ? FindFirstObjectByType<QuantumGoggles>() : null;
+        bool couldToggleGoggles = goggles != null && goggles.CanToggleGoggles;
+        if (forceRealityB && goggles == null)
+        {
+            Debug.LogWarning("LevelEndEffects could not find the QuantumGoggles; staying in the current reality.", this);
+        }
+
+        if (goggles != null)
+        {
+            goggles.CanToggleGoggles = false;
+            if (!goggles.GogglesOn)
+            {
+                goggles.SetGoggles(true);
+                yield return new WaitForSeconds(waitAfterRealityB);
+            }
+        }
+
         // Turn to the first object (or the middle of all) before anything explodes.
         if (aiming != null)
         {
@@ -160,6 +184,11 @@ public class LevelEndEffects : MonoBehaviour
 
         if (!keepLockedUntilNextLevel)
         {
+            if (goggles != null)
+            {
+                goggles.CanToggleGoggles = couldToggleGoggles;
+            }
+
             if (aiming != null)
             {
                 aiming.ReleaseLook();
