@@ -22,6 +22,14 @@ public class PauseMenu : MonoBehaviour
         musicVolume = SoundMusic.musicVolume;
         PlayerCam.enabled = true;
         ambientAudio.volume = musicVolume;
+
+        // Draw the pause menu above every other overlay (e.g. the reality B goggles view)
+        Canvas pauseCanvas = pauseMenuUi.GetComponentInParent<Canvas>(true);
+        if (pauseCanvas != null)
+        {
+            pauseCanvas.overrideSorting = true;
+            pauseCanvas.sortingOrder = 100;
+        }
     }
 
     // Update is called once per frame
@@ -46,7 +54,7 @@ public class PauseMenu : MonoBehaviour
         pauseMenuUi.SetActive(false);
         if (GUIPanel != null)
         {
-            GUIPanel.SetActive(true);
+            SetGUIVisible(true);
         }
         else
         {
@@ -66,7 +74,7 @@ public class PauseMenu : MonoBehaviour
         pauseMenuUi.SetActive(true);
         if (GUIPanel != null)
         {
-            GUIPanel.SetActive(false);
+            SetGUIVisible(false);
         }
         else
         {
@@ -82,6 +90,32 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = true;
         PlayerCam.enabled = false;
         gameispaused = true;
+    }
+
+    // Hides the gameplay UI without deactivating it. Deactivating a GameObject kills the
+    // coroutines running on it (intro / completion messages), so they would never resume.
+    private void SetGUIVisible(bool visible)
+    {
+        if (!GUIPanel.activeSelf)
+        {
+            GUIPanel.SetActive(true);
+        }
+
+        Canvas guiCanvas = GUIPanel.GetComponent<Canvas>();
+        if (guiCanvas != null)
+        {
+            guiCanvas.enabled = visible;
+            return;
+        }
+
+        CanvasGroup group = GUIPanel.GetComponent<CanvasGroup>();
+        if (group == null)
+        {
+            group = GUIPanel.AddComponent<CanvasGroup>();
+        }
+
+        group.alpha = visible ? 1f : 0f;
+        group.blocksRaycasts = visible;
     }
 
     public void OpenSettings()

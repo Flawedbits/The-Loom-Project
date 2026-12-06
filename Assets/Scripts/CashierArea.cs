@@ -37,13 +37,14 @@ public class CashierArea : MonoBehaviour
         }
 
         TaskProduct product = other.GetComponentInParent<TaskProduct>();
-        if (product == null || product.HasBeenDelivered)
+        if (product == null || product.HasBeenDelivered || !taskUI.IsTaskAvailable(product.TaskIndex))
         {
             return;
         }
 
         product.MarkDelivered();
         taskUI.CompleteTask(product.TaskIndex);
+        product.PlayCompleteSound();
         Debug.Log($"CashierArea: '{product.name}' completed task {product.TaskIndex + 1}.", product);
     }
 }

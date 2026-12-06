@@ -43,8 +43,8 @@ public class TriggerRunJump : MonoBehaviour
                     PickUpController.DropObject();
                 }
                 player.transform.position = new Vector3(0, 1.31f, 18);
-                text.text = "The wise don't rush to finish a thought";
-                StartCoroutine(fadeInOut.FadeTextInAndOut(text, 1f, 1f));
+                StopAllCoroutines();
+                StartCoroutine(fadeInOut.ShowTextThenHide(text, "The wise don't rush to finish a thought", 3f));
             }
         }
     }

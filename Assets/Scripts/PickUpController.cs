@@ -17,6 +17,7 @@ public class PickUpController : MonoBehaviour
     private int realityBLayer = -1;
 
     public static bool beingHeld => heldObject.Rigidbody != null;
+    public static Rigidbody HeldRigidbody => heldObject.Rigidbody;
 
     private sealed class HeldObject
     {
@@ -56,9 +57,20 @@ public class PickUpController : MonoBehaviour
             return;
         }
 
+        if (TryCollectTaskObject())
+        {
+            return;
+        }
+
         if (beingHeld)
         {
             DropObject();
+            return;
+        }
+
+        // Objects cannot be grabbed while viewing reality B
+        if (QuantumGoggles.IsRealityBActive && !QuantumGoggles.GrabAllowedInRealityB)
+        {
             return;
         }
 
@@ -131,6 +143,64 @@ public class PickUpController : MonoBehaviour
         }
 
         return true;
+    }
+
+    private bool TryCollectTaskObject()
+    {
+        // Straight line first, then a slightly thicker one so small objects are easier to hit.
+        CollectibleTask collectible = FindCollectible(0f) ?? FindCollectible(CollectAimRadius);
+        if (collectible == null)
+        {
+            return false;
+        }
+
+        collectible.Collect();
+        return true;
+    }
+
+    private const float CollectAimRadius = 0.15f;
+
+    // Looks along the view for a collectible. Trigger areas (task areas, the cashier area...) and
+    // the player's own colliders are looked through instead of blocking the ray; a solid object
+    // in front of the collectible (a wall, a shelf) still blocks it.
+    private CollectibleTask FindCollectible(float radius)
+    {
+        Ray ray = new Ray(transform.position, transform.forward);
+        RaycastHit[] hits = radius > 0f
+            ? Physics.SphereCastAll(ray, radius, pickupRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)
+            : Physics.RaycastAll(ray, pickupRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
+        {
+            Collider hitCollider = hit.collider;
+            if (hitCollider.GetComponentInParent<Fragsurf.Movement.SurfCharacter>() != null)
+            {
+                continue; // the player's own body
+            }
+
+            CollectibleTask collectible = hitCollider.GetComponentInParent<CollectibleTask>();
+            if (collectible != null)
+            {
+                // Already used (e.g. a notebook that stays in place): E works as normal again.
+                return collectible.IsUsed ? null : collectible;
+            }
+
+            if (hitCollider.isTrigger)
+            {
+                continue; // an invisible area, not something in the way
+            }
+
+            // SphereCast reports 0 for colliders it starts inside; ignore those too.
+            if (radius > 0f && hit.distance <= 0f)
+            {
+                continue;
+            }
+
+            return null; // something solid is in front
+        }
+
+        return null;
     }
 
     private bool TryInteractWithReality(bool realityBFirst)
@@ -225,6 +295,14 @@ public class PickUpController : MonoBehaviour
     {
         if (heldObject.Rigidbody != null)
         {
+            return true;
+        }
+
+        // Items like the TV remote go into the hand (stuck to the view) instead of being carried.
+        HandItem handItem = targetRigidbody.GetComponent<HandItem>();
+        if (handItem != null && handItem.GoesToHand(isRealityBObject))
+        {
+            handItem.PutInHand(transform);
             return true;
         }
 

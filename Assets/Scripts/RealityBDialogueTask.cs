@@ -5,11 +5,15 @@ using UnityEngine;
 [RequireComponent(typeof(NPCDialogue))]
 public class RealityBDialogueTask : MonoBehaviour
 {
-    [Tooltip("Task this completes: 1, 2 or 3 (as shown in the task list).")]
-    [SerializeField, Range(1, 3)] private int taskNumber = 3;
+    [Tooltip("Task this completes (1 = first task in the list).")]
+    [SerializeField, Min(1)] private int taskNumber = 3;
 
     [Tooltip("Task list UI. Found automatically in the scene if left empty.")]
     [SerializeField] private MindCanvasUI taskUI;
+    [Tooltip("Optional sound played when the task is completed.")]
+    [SerializeField] private AudioClip completeSound;
+    [Tooltip("Volume of the completion sound.")]
+    [SerializeField, Range(0f, 1f)] private float completeSoundVolume = 1f;
 
     private NPCDialogue dialogue;
     private bool completed;
@@ -32,13 +36,15 @@ public class RealityBDialogueTask : MonoBehaviour
 
     private void Update()
     {
-        if (completed || !dialogue.IsDialogueOpen || !QuantumGoggles.IsRealityBActive)
+        if (completed || !dialogue.IsDialogueOpen || !QuantumGoggles.IsRealityBActive ||
+            !taskUI.IsTaskAvailable(taskNumber - 1))
         {
             return;
         }
 
         completed = true;
         taskUI.CompleteTask(taskNumber - 1);
+        TaskSound.Play(completeSound, completeSoundVolume);
         Debug.Log($"RealityBDialogueTask: '{name}' completed task {taskNumber}.", this);
         enabled = false;
     }

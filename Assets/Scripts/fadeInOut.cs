@@ -7,8 +7,34 @@ using TMPro;
 
 public class fadeInOut : MonoBehaviour
 {
+    /// Shows a message straight away (no fade) and waits while it is on screen: for the
+    /// length of its voice line if the label has one (TextNarrator), otherwise holdTime.
+    /// The text stays visible afterwards, so the next message can replace it instantly.
+    public static IEnumerator ShowText(Text text, string message, float holdTime)
+    {
+        text.text = message;
+        text.color = new Color(text.color.r, text.color.g, text.color.b, 1f);
+
+        float voiceLength = TextNarrator.GetVoiceLength(text, message);
+        yield return new WaitForSeconds(voiceLength > 0f ? voiceLength : holdTime);
+    }
+
+    /// Shows a message straight away, waits (see ShowText), then hides it straight away.
+    public static IEnumerator ShowTextThenHide(Text text, string message, float holdTime)
+    {
+        yield return ShowText(text, message, holdTime);
+        HideText(text);
+    }
+
+    public static void HideText(Text text)
+    {
+        text.color = new Color(text.color.r, text.color.g, text.color.b, 0f);
+    }
+
     public static IEnumerator FadeTextInAndOut(Text text, float fadeTime, float waitTime)
     {
+        // If the label has a voice line for this message, the voice decides how long it stays up.
+        waitTime = TextNarrator.HoldForVoice(text, text.text, fadeTime, waitTime);
         text.color = new Color(text.color.r, text.color.g, text.color.b, 0);
         while (text.color.a < 1.0f)
         {
@@ -173,7 +199,7 @@ public class fadeInOut : MonoBehaviour
             SoundMusic.musicVolume = SaveData.loadVolumeFromJson()[0];
         }
         MainMenu.gameStarted = false;
-        SceneManager.LoadScene("Scenes/Levels/Level1");
+        SceneManager.LoadScene("Scenes/Start");
     }
 
     public static IEnumerator Wait(float waitTime)

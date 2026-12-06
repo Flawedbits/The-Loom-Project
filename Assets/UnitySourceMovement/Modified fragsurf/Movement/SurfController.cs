@@ -181,9 +181,10 @@ namespace Fragsurf.Movement {
                     float accel = crouching ? _config.crouchAcceleration : _config.acceleration;
                     float decel = crouching ? _config.crouchDeceleration : _config.deceleration;
                     
-                    // Get movement directions
-                    Vector3 forward = Vector3.Cross (groundNormal, -playerTransform.right);
-                    Vector3 right = Vector3.Cross (groundNormal, forward);
+                    // Get movement directions. Flat (horizontal) directions, so walking up or down
+                    // a ramp is as fast as walking on flat ground; the slope only adds height below.
+                    Vector3 forward = Vector3.ProjectOnPlane (playerTransform.forward, Vector3.up).normalized;
+                    Vector3 right = Vector3.ProjectOnPlane (playerTransform.right, Vector3.up).normalized;
 
                     float speed = _surfer.moveData.sprinting ? _config.sprintSpeed : _config.walkSpeed;
                     if (crouching)
@@ -225,11 +226,14 @@ namespace Fragsurf.Movement {
                     _surfer.moveData.velocity = Vector3.ClampMagnitude (new Vector3 (_surfer.moveData.velocity.x, 0f, _surfer.moveData.velocity.z), maxVelocityMagnitude);
                     _surfer.moveData.velocity.y = yVel;
 
-                    // Calculate how much slopes should affect movement
-                    float yVelocityNew = forwardVelocity.normalized.y * new Vector3 (_surfer.moveData.velocity.x, 0f, _surfer.moveData.velocity.z).magnitude;
+                    // Follow the slope exactly: the vertical speed that keeps the player on the ground
+                    // plane for their horizontal speed (0 on flat ground).
+                    float yVelocityNew = groundNormal.y > 0.01f
+                        ? -(groundNormal.x * _surfer.moveData.velocity.x + groundNormal.z * _surfer.moveData.velocity.z) / groundNormal.y
+                        : 0f;
 
                     // Apply the Y-movement from slopes
-                    _surfer.moveData.velocity.y = yVelocityNew * (_wishDir.y < 0f ? 1.2f : 1.0f);
+                    _surfer.moveData.velocity.y = yVelocityNew;
                     float removableYVelocity = _surfer.moveData.velocity.y - yVelocityNew;
 
                 }

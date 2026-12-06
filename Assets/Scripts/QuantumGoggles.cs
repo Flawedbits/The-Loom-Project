@@ -14,6 +14,15 @@ public class QuantumGoggles : MonoBehaviour
 
     [SerializeField, Tooltip("Keeps the player bodies at the same position in both realities.")]
     private bool keepBodiesTogether;
+    [SerializeField, Tooltip("When off, the goggles key (F) does nothing in this scene.")]
+    private bool canToggleGoggles = true;
+    [SerializeField, Tooltip("TESTING ONLY: lets the player walk and look around while the goggles are on.")]
+    private bool allowMovementInRealityB;
+    [SerializeField, Tooltip("Lets the player move the mouse to look around while the goggles are on " +
+                             "(walking stays locked unless Allow Movement In Reality B is also on).")]
+    private bool allowLookInRealityB;
+    [SerializeField, Tooltip("Lets the player grab and drop objects while the goggles are on.")]
+    private bool allowGrabInRealityB;
     [SerializeField] private Canvas realityBCanvas;
     [SerializeField] private VideoPlayer realityBVideoPlayer;
 
@@ -40,12 +49,39 @@ public class QuantumGoggles : MonoBehaviour
     private bool parallelBodyNeedsReactivation;
 
     public bool GogglesOn { get; private set; }
+    public bool CanToggleGoggles
+    {
+        get => canToggleGoggles;
+        set => canToggleGoggles = value;
+    }
     public Transform ParallelBody => parallelBody != null ? parallelBody.transform : null;
     public static bool IsRealityBActive { get; private set; }
+    /// True during a cutscene: the player can't walk, jump or switch the goggles.
+    public static bool ControlsLocked { get; private set; }
+
+    /// Locks or unlocks the player's movement keys and the goggles (e.g. for a cutscene).
+    public static void LockControls(bool locked)
+    {
+        ControlsLocked = locked;
+        foreach (QuantumGoggles goggles in FindObjectsByType<QuantumGoggles>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (goggles.initialized)
+            {
+                goggles.ApplyMovementEnabled();
+            }
+        }
+    }
+    /// True when the testing toggle allows walking and looking around in reality B.
+    public static bool MovementAllowedInRealityB { get; private set; }
+    /// True when the camera may be turned while the goggles are on.
+    public static bool LookAllowedInRealityB { get; private set; }
+    /// True when objects may be grabbed while the goggles are on.
+    public static bool GrabAllowedInRealityB { get; private set; }
     public static event Action<bool> RealityChanged;
 
     private void Awake()
     {
+        ControlsLocked = false; // a lock from the previous level does not carry over
         movementController = GetComponent<SurfCharacter>();
         playerCamera = GetComponentInChildren<Camera>(true);
 
@@ -75,6 +111,7 @@ public class QuantumGoggles : MonoBehaviour
         cameraHolderLocalPosition = cameraHolder.localPosition;
         cameraHolderLocalRotation = cameraHolder.localRotation;
         ResolveRealityBCanvas();
+        DisableRealityBCanvasRaycasts();
         ConfigureRealityBVideoLoop();
         if (realityBCanvas == null)
         {
@@ -129,10 +166,23 @@ public class QuantumGoggles : MonoBehaviour
 
     private void Update()
     {
+        // Picks up changes to the testing toggle made in the Inspector during Play mode.
+        LookAllowedInRealityB = allowLookInRealityB || allowMovementInRealityB;
+        GrabAllowedInRealityB = allowGrabInRealityB;
+
+        if (MovementAllowedInRealityB != allowMovementInRealityB)
+        {
+            MovementAllowedInRealityB = allowMovementInRealityB;
+            if (initialized && GogglesOn)
+            {
+                ApplyMovementEnabled();
+            }
+        }
+
         KeyCode toggleKey = CustomInputManager.IM != null
             ? CustomInputManager.IM.googles
             : KeyCode.F;
-        if (Time.timeScale > 0f && Input.GetKeyDown(toggleKey))
+        if (canToggleGoggles && !ControlsLocked && Time.timeScale > 0f && Input.GetKeyDown(toggleKey))
         {
             ToggleGoggles();
         }
@@ -179,6 +229,8 @@ public class QuantumGoggles : MonoBehaviour
         parallelBodyNeedsReactivation = false;
         movementController.enabled = movementWasEnabled;
         parallelMovementController.enabled = movementWasEnabled;
+        movementController.inputEnabled = true;
+        parallelMovementController.inputEnabled = true;
     }
 
     public void ToggleGoggles()
@@ -220,26 +272,66 @@ public class QuantumGoggles : MonoBehaviour
             return;
         }
 
+        // Height of the view above the reality A body's feet (lower while crouched)
+        float viewHeightAboveFeet = 0f;
+        bool keepViewHeight = false;
+        if (gogglesOn && !GogglesOn &&
+            TryGetFeetHeight(movementController, out float realityAFeet))
+        {
+            viewHeightAboveFeet = cameraHolder.position.y - realityAFeet;
+            keepViewHeight = true;
+        }
+
         GogglesOn = gogglesOn;
         IsRealityBActive = gogglesOn;
         cameraHolder.SetParent(gogglesOn ? parallelBody.transform : transform, false);
         cameraHolder.localPosition = cameraHolderLocalPosition;
         cameraHolder.localRotation = cameraHolderLocalRotation;
+
+        if (keepViewHeight && TryGetFeetHeight(parallelMovementController, out float realityBFeet))
+        {
+            Vector3 viewPosition = cameraHolder.position;
+            viewPosition.y = realityBFeet + viewHeightAboveFeet;
+            cameraHolder.position = viewPosition;
+        }
         playerCamera.cullingMask = gogglesOn ? realityBCullingMask : realityACullingMask;
         SetRealityBCanvasActive(gogglesOn);
 
-        bool movementEnabled = movementWasEnabled && !gogglesOn;
-        movementController.enabled = movementEnabled;
-        parallelMovementController.enabled = movementEnabled;
+        ApplyMovementEnabled();
         RealityChanged?.Invoke(gogglesOn);
+    }
+
+    private void ApplyMovementEnabled()
+    {
+        // Keep both bodies simulated (so a jump finishes and they fall to the ground);
+        // only the player's keys are switched off while the goggles are on.
+        bool inputEnabled = (!GogglesOn || allowMovementInRealityB) && !ControlsLocked;
+        movementController.enabled = movementWasEnabled;
+        parallelMovementController.enabled = movementWasEnabled;
+        movementController.inputEnabled = inputEnabled;
+        parallelMovementController.inputEnabled = inputEnabled;
+    }
+
+    private static bool TryGetFeetHeight(SurfCharacter body, out float feetHeight)
+    {
+        Collider bodyCollider = body != null ? body.collider : null;
+        feetHeight = bodyCollider != null ? bodyCollider.bounds.min.y : 0f;
+        return bodyCollider != null;
     }
 
     private void SetRealityBCanvasActive(bool active)
     {
-        if (realityBCanvas != null && realityBCanvas.gameObject.activeSelf != active)
+        if (realityBCanvas != null)
         {
-            realityBCanvas.gameObject.SetActive(active);
+            if (!realityBCanvas.gameObject.activeSelf)
+            {
+                realityBCanvas.gameObject.SetActive(true);
+            }
+
+            realityBCanvas.enabled = active;
         }
+
+        ApplyRealityBVideoMute();
     }
 
     private void ResolveRealityBCanvas()
@@ -261,6 +353,27 @@ public class QuantumGoggles : MonoBehaviour
         }
     }
 
+    // The goggles overlay is visual only; it must never block clicks on other UI (e.g. the pause menu).
+    private void DisableRealityBCanvasRaycasts()
+    {
+        if (realityBCanvas == null)
+        {
+            return;
+        }
+
+        foreach (UnityEngine.UI.Graphic graphic in
+                 realityBCanvas.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+        {
+            graphic.raycastTarget = false;
+        }
+
+        foreach (UnityEngine.UI.GraphicRaycaster raycaster in
+                 realityBCanvas.GetComponentsInChildren<UnityEngine.UI.GraphicRaycaster>(true))
+        {
+            raycaster.enabled = false;
+        }
+    }
+
     private void ConfigureRealityBVideoLoop()
     {
         if (realityBVideoPlayer == null && realityBCanvas != null)
@@ -268,9 +381,38 @@ public class QuantumGoggles : MonoBehaviour
             realityBVideoPlayer = realityBCanvas.GetComponentInChildren<VideoPlayer>(true);
         }
 
+        if (realityBCanvas != null)
+        {
+            // Keep the overlay object active (hidden by disabling the Canvas) so the video
+            // is already playing the first time the goggles are turned on.
+            realityBCanvas.enabled = false;
+            realityBCanvas.gameObject.SetActive(true);
+        }
+
         if (realityBVideoPlayer != null)
         {
             realityBVideoPlayer.isLooping = true;
+            realityBVideoPlayer.prepareCompleted += _ => ApplyRealityBVideoMute();
+            if (!realityBVideoPlayer.isPlaying)
+            {
+                realityBVideoPlayer.Play();
+            }
+        }
+    }
+
+    // The video runs all the time; its sound is only heard while the goggles are on.
+    private void ApplyRealityBVideoMute()
+    {
+        if (realityBVideoPlayer == null ||
+            realityBVideoPlayer.audioOutputMode != VideoAudioOutputMode.Direct)
+        {
+            return;
+        }
+
+        bool mute = !GogglesOn;
+        for (ushort track = 0; track < realityBVideoPlayer.audioTrackCount; track++)
+        {
+            realityBVideoPlayer.SetDirectAudioMute(track, mute);
         }
     }
 
@@ -331,7 +473,9 @@ public class QuantumGoggles : MonoBehaviour
         GogglesOn = false;
         IsRealityBActive = false;
         SetRealityBCanvasActive(false);
-        if (gameObject.activeInHierarchy)
+        // When the scene is unloading (or Play mode stops), Unity may already have destroyed
+        // the camera or the reality B body, so only touch what still exists.
+        if (gameObject.activeInHierarchy && cameraHolder != null)
         {
             cameraHolder.SetParent(transform, false);
             cameraHolder.localPosition = cameraHolderLocalPosition;
@@ -343,11 +487,21 @@ public class QuantumGoggles : MonoBehaviour
             parallelBodyNeedsReactivation = true;
         }
 
-        playerCamera.cullingMask = realityACullingMask;
-        movementController.enabled = movementWasEnabled;
+        if (playerCamera != null)
+        {
+            playerCamera.cullingMask = realityACullingMask;
+        }
+
+        if (movementController != null)
+        {
+            movementController.enabled = movementWasEnabled;
+            movementController.inputEnabled = true;
+        }
+
         if (parallelMovementController != null)
         {
             parallelMovementController.enabled = movementWasEnabled;
+            parallelMovementController.inputEnabled = true;
         }
 
         RealityChanged?.Invoke(false);

@@ -26,6 +26,11 @@ namespace Fragsurf.Movement {
         public float rigidbodyPushForce = 2f;
         public bool solidCollider = false;
 
+        /// When false the player's keys are ignored, but gravity and a jump's momentum keep working
+        /// (used by the goggles: disabling the whole component froze the player mid-air).
+        /// While grounded with input off, the player stops instead of sliding.
+        [HideInInspector] public bool inputEnabled = true;
+
         [Header("View Settings")]
         public Transform viewTransform;
         public Transform playerRotationTransform;
@@ -223,7 +228,21 @@ namespace Fragsurf.Movement {
 
 
             //UpdateTestBinds ();
-            UpdateMoveData ();
+            if (inputEnabled)
+            {
+                UpdateMoveData ();
+            }
+            else
+            {
+                DisableInput ();
+                _moveData.sprinting = false;
+                _moveData.viewAngles = _angles;
+
+                // On the ground: stop at once instead of sliding. In the air the jump's
+                // momentum is kept, and the player stops as soon as they land.
+                if (_groundObject != null)
+                    _moveData.velocity = new Vector3 (0f, _moveData.velocity.y, 0f);
+            }
             
             // Previous movement code
             Vector3 positionalMovement = transform.position - prevPosition;

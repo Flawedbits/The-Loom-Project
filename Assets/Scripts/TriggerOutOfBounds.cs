@@ -12,8 +12,8 @@ public class TriggerOutOfBounds : MonoBehaviour
     {
         if (other.gameObject.name == "box")
         {
-            text.text = "Don't do that";
-            StartCoroutine(fadeInOut.FadeTextInAndOut(text, 1f, 1f));
+            StopAllCoroutines();
+            StartCoroutine(fadeInOut.ShowTextThenHide(text, "Don't do that", 3f));
             box.transform.position = new Vector3(0, 3.7f, 0);
         }
         else if (other.gameObject.name == "PlayerCollider")
@@ -23,8 +23,8 @@ public class TriggerOutOfBounds : MonoBehaviour
                 PickUpController.DropObject();
             }
             player.transform.position = new Vector3(0, 1.31f, 0);
-            text.text = "I honestly don't even know how you did that";
-            StartCoroutine(fadeInOut.FadeTextInAndOut(text, 1f, 3f));
+            StopAllCoroutines();
+            StartCoroutine(fadeInOut.ShowTextThenHide(text, "I honestly don't even know how you did that", 5f));
         }
     }
 }

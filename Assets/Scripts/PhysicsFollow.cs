@@ -23,6 +23,9 @@ public class PhysicsFollow : MonoBehaviour
     private readonly List<RendererState> originalRendererStates = new List<RendererState>();
     private bool isRealityBObject;
 
+    /// True when the held object belongs to reality B, false for reality A.
+    public bool IsRealityBObject => isRealityBObject;
+
     private struct CollisionIgnoreState
     {
         public Collider playerCollider;

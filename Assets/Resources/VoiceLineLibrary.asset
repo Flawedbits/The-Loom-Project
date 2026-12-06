@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bcef6f33a84131bf512d864ddd148a, type: 3}
+  m_Name: VoiceLineLibrary
+  m_EditorClassIdentifier: 
+  voiceLines:
+  - message: "For this one we needed you back in the laboratory"
+    clip: {fileID: 8300000, guid: b6a2296bdc644512929c15bcc0e9ee46, type: 3}
+  - message: "We want to see what this places looks like in other realities"
+    clip: {fileID: 8300000, guid: e07f8177690b4957869c7d32e675237f, type: 3}
+  - message: "There may be some stuff we can learn from them"
+    clip: {fileID: 8300000, guid: f34f5676fde6477aaf4bbd3d45c4b8eb, type: 3}
+  - message: "Learn anything you can"
+    clip: {fileID: 8300000, guid: e90b376b0e12419f956031b92b9bbff2, type: 3}
+  - message: "And we may need you to write down whatever you find"
+    clip: {fileID: 8300000, guid: 53a7a6ed3be240cf827334c309bd30fb, type: 3}
+  - message: "Among some other tasks here in our realities laboratory"
+    clip: {fileID: 8300000, guid: 5b6aa8320a0449379fcbc5bd45c101d5, type: 3}
+  - message: "Nice, those seem interesting"
+    clip: {fileID: 8300000, guid: b8bfc371e3314fefabe5c3d1b002f489, type: 3}
+  - message: "Look for the notebook in our own lab and write it down"
+    clip: {fileID: 8300000, guid: 9f2631675c154c20a10b9d4399225da3, type: 3}
+  - message: "It seems to have an element we haven't discovered yet"
+    clip: {fileID: 8300000, guid: bc03d5fab31c48f9b3f406169eb5be05, type: 3}
+  - message: "Look for the transportation platform in our own lab"
+    clip: {fileID: 8300000, guid: b000829b9b4c4d1b9a98531275bc3a41, type: 3}
+  - message: "Activate it and in the future we may be able to"
+    clip: {fileID: 8300000, guid: 1d056f9b78234b0ca06057f506a98997, type: 3}
+  - message: "Find a way to transport that sample into our reality"
+    clip: {fileID: 8300000, guid: 47d971270b3e480bb4c144b4f9a15504, type: 3}
+  - message: "Congratulations"
+    clip: {fileID: 8300000, guid: 9834ce44b85444839d482de4da902727, type: 3}
+  - message: "You have completed the necessary tasks for this reality"
+    clip: {fileID: 8300000, guid: 6f09bf5ec6a344938d97d7c65ee96f30, type: 3}
+  - message: "Proceed on to the next one"
+    clip: {fileID: 8300000, guid: ca98d7abe4f04e29a4a3405dbce6bb8f, type: 3}
+  - message: "Don't do that"
+    clip: {fileID: 8300000, guid: 533d33da118d47d7b80277a7930c8dd3, type: 3}
+  - message: "I honestly don't even know how you did that"
+    clip: {fileID: 8300000, guid: 85114f3be5864f90bb01e79138f0cdc4, type: 3}
+  - message: "Perfect, you got the coordinates"
+    clip: {fileID: 8300000, guid: a23299a0cd3d4523acf0c5bb0a6d4322, type: 3}
+  - message: "We are sure to use them for..."
+    clip: {fileID: 8300000, guid: 869946ace6d942718ec1ef6db5a91243, type: 3}
+  - message: "Non violent reasons"
+    clip: {fileID: 8300000, guid: cf9149f4241d476b9d93d64e001e6ee8, type: 3}
+  - message: "Idk about you, but I can't really look at"
+    clip: {fileID: 8300000, guid: 72051d2702ef45859f4465082731c316, type: 3}
+  - message: "Something that big while standing on it"
+    clip: {fileID: 8300000, guid: 751f469937c74ae7ae97e7a8d6baedb0, type: 3}
+  - message: "Find a high vantage point"
+    clip: {fileID: 8300000, guid: 8cee7191fee347ad883864b2a12323e9, type: 3}
+  - message: "Our reality teleportation device seems to have worked for small items"
+    clip: {fileID: 8300000, guid: e74e179eef2343708fe84afda7fd52e6, type: 3}
+  - message: "To test this your next reality is one that is currently in ruin"
+    clip: {fileID: 8300000, guid: 6bcc303574dc41708833b643170dd3ca, type: 3}
+  - message: "And we would like to see how you can interact with it, maybe even save it"
+    clip: {fileID: 8300000, guid: 9083f51bb69a4917a3248a14fa772438, type: 3}
+  - message: "You have a mini teleportation device right there in the center"
+    clip: {fileID: 8300000, guid: 9cf15452af39402dad88da30e4e3ef1c, type: 3}
+  - message: "Use it for any items that may be usefull"
+    clip: {fileID: 8300000, guid: f195ccee5fed4f908ef1b8e2701a60d5, type: 3}
+  - message: "Nice job blowing that up"
+    clip: {fileID: 8300000, guid: 370f929e9e1f4cf09a844b7a174b6e0b, type: 3}
+  - message: "Now that big tv seems to be blocking the way"
+    clip: {fileID: 8300000, guid: e2862a1df1b34813be37360ec72978aa, type: 3}
+  - message: "I wonder what it needs to be unlocked"
+    clip: {fileID: 8300000, guid: 4bd515cf971646e8965ac9a32f39adbe, type: 3}
+  - message: "Great"
+    clip: {fileID: 8300000, guid: 9b80f8582e1c4f3f88265c00a7fcfba7, type: 3}
+  - message: "Next you have those 4 tvs"
+    clip: {fileID: 8300000, guid: f27d4848dc5c4f82933d9b5a6f2c564b, type: 3}
+  - message: "Find a way to turn them off"
+    clip: {fileID: 8300000, guid: 4c1cc97a7e4f490d870687659ad6447d, type: 3}
+  - message: "And you might be able to save this world"
+    clip: {fileID: 8300000, guid: bd954a30d7cb4687b4a2104f062a48b4, type: 3}
+  - message: "You have finished the last of our tests"
+    clip: {fileID: 8300000, guid: 741193cf58a64e9b8776fee672ca2ae3, type: 3}
+  - message: "Thank you for your cooperation"
+    clip: {fileID: 8300000, guid: 46e326e920d348bca325b642e609d86c, type: 3}
+  - message: "And now, you have outlived your use"
+    clip: {fileID: 8300000, guid: 18bfa5b92e124eefac165873634ddcf7, type: 3}
