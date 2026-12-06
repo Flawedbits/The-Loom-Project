@@ -45,6 +45,9 @@ public class NPCDialogue : MonoBehaviour
 
     public bool IsDialogueOpen { get; private set; }
 
+    /// True when the open dialogue was started while in reality B (talking to the reality B NPC).
+    public bool OpenedInRealityB { get; private set; }
+
     private void Awake()
     {
         CreateVoiceSource();
@@ -195,6 +198,7 @@ public class NPCDialogue : MonoBehaviour
         currentLineIndex = nextLineIndex;
         hasStartedDialogue = true;
         IsDialogueOpen = true;
+        OpenedInRealityB = isRealityBActive;
         elapsedDisplayTime = 0f;
         ShowCurrentLine(lineText);
         PlayCurrentVoice();
@@ -204,16 +208,23 @@ public class NPCDialogue : MonoBehaviour
     private void ApplyReality(bool realityBActive)
     {
         isRealityBActive = realityBActive;
-        if (IsDialogueOpen && dialogueText != null)
+        // A conversation belongs to the reality it was started in: leaving that reality ends it
+        // (the other reality's line only shows if the player talks to the NPC there).
+        if (IsDialogueOpen && OpenedInRealityB != realityBActive)
         {
-            ShowCurrentLineText();
-            PlayCurrentVoice(); // the other reality's voice for the same line
+            EndDialogue();
         }
     }
 
     private void EndDialogue()
     {
         IsDialogueOpen = false;
+        if (voiceSource != null)
+        {
+            voiceSource.Stop();
+            voicePausedByGame = false;
+        }
+
         if (dialogueText != null)
         {
             dialogueText.color = originalTextColor;

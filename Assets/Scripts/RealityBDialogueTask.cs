@@ -1,6 +1,7 @@
 using UnityEngine;
 
-/// Completes a task when the player is in Reality B while this NPC's dialogue line is showing.
+/// Completes a task when the player talks to this NPC while in Reality B
+/// (a conversation started in reality A does not count, even if the player switches afterwards).
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NPCDialogue))]
 public class RealityBDialogueTask : MonoBehaviour
@@ -36,7 +37,7 @@ public class RealityBDialogueTask : MonoBehaviour
 
     private void Update()
     {
-        if (completed || !dialogue.IsDialogueOpen || !QuantumGoggles.IsRealityBActive ||
+        if (completed || !dialogue.IsDialogueOpen || !dialogue.OpenedInRealityB || !QuantumGoggles.IsRealityBActive ||
             !taskUI.IsTaskAvailable(taskNumber - 1))
         {
             return;
