@@ -2127,9 +2127,18 @@ MonoBehaviour:
   dialogueText: {fileID: 146606411}
   dialogueLines:
   - realityA: Can you go harass someone else?
+    realityAVoice: {fileID: 8300000, guid: d760f876068ec40488ab1792bc967fe9, type: 3}
     realityB: I love (PRODUCT NAME).
+    realityBVoice: {fileID: 8300000, guid: eb1a88a8997234b47a5a2ceda176fa6f, type: 3}
   - realityA: Now is really not a good day, my daugther died
+    realityAVoice: {fileID: 8300000, guid: cd969164d6d4e82408364a9e8f062530, type: 3}
     realityB: Nice weather we are having.
+    realityBVoice: {fileID: 8300000, guid: 6b43218b6822c8d43b48a5f6fe74089f, type: 3}
+  voiceVolume: 1
+  voiceOffset: {x: 0, y: 1.6, z: 0}
+  fullVolumeDistance: 2
+  hearingDistance: 15
+  keepTextWhileVoicePlays: 1
 --- !u!114 &140772386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2379,9 +2388,18 @@ MonoBehaviour:
   dialogueText: {fileID: 1264558369}
   dialogueLines:
   - realityA: Hum, does this mlik have lactose? Cause I can't drink this if it has lactose
+    realityAVoice: {fileID: 8300000, guid: 834eeb069eed2d24082a4f992d11d1d6, type: 3}
     realityB: Mlik.
+    realityBVoice: {fileID: 8300000, guid: c6e1ac75ec4e9794599c71bacbf749f7, type: 3}
   - realityA: 'Hello yes? is there a reason you are bothering me? '
+    realityAVoice: {fileID: 8300000, guid: 26db11a2e6791cc4a84b8fedd19f78a4, type: 3}
     realityB: Angry statement. >:(
+    realityBVoice: {fileID: 8300000, guid: ec705bfb1b03ce74f877fc4189248498, type: 3}
+  voiceVolume: 1
+  voiceOffset: {x: 0, y: 1.6, z: 0}
+  fullVolumeDistance: 2
+  hearingDistance: 15
+  keepTextWhileVoicePlays: 1
 --- !u!114 &145486219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27199,9 +27217,18 @@ MonoBehaviour:
   dialogueText: {fileID: 355963484}
   dialogueLines:
   - realityA: Thanks for shopping at lol market...
+    realityAVoice: {fileID: 8300000, guid: e08b932325f520b41bb441b21fd2eadd, type: 3}
     realityB: "Welcome to (SHOP\u2122 1995)."
+    realityBVoice: {fileID: 8300000, guid: b3bcf5bcc4cc5634bae5bb1ff88b7f29, type: 3}
   - realityA: I hate my job
+    realityAVoice: {fileID: 8300000, guid: 7e08f35f95cf8dc4f899d641ed97cc53, type: 3}
     realityB: 'Wow, great choice! I also buy lots of (GENERIC PRODUCT). '
+    realityBVoice: {fileID: 8300000, guid: b88ddffb515ef5940817f0d6bddf7445, type: 3}
+  voiceVolume: 1
+  voiceOffset: {x: 0, y: 1.6, z: 0}
+  fullVolumeDistance: 2
+  hearingDistance: 15
+  keepTextWhileVoicePlays: 1
 --- !u!114 &1674968655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29211,9 +29238,18 @@ MonoBehaviour:
   dialogueText: {fileID: 1291619007}
   dialogueLines:
   - realityA: Stop that tickles
+    realityAVoice: {fileID: 8300000, guid: 4a302c9e3d1ee2242b7936d943332321, type: 3}
     realityB: '*laugh*'
+    realityBVoice: {fileID: 8300000, guid: 7f538ce39ab180c48bcf620de5b8b180, type: 3}
   - realityA: 'I''m on parole, you don''t wanna be the reason I go back inside '
+    realityAVoice: {fileID: 8300000, guid: 9ab260f079e1c564da395c14df5d24d3, type: 3}
     realityB: Funny remark.
+    realityBVoice: {fileID: 8300000, guid: 2d15247bda8ee024f81a447087f8f6cc, type: 3}
+  voiceVolume: 1
+  voiceOffset: {x: 0, y: 1.6, z: 0}
+  fullVolumeDistance: 2
+  hearingDistance: 15
+  keepTextWhileVoicePlays: 1
 --- !u!114 &1759766910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29428,6 +29464,9 @@ MonoBehaviour:
     taskNumber: 6
   switchDelay: 1
   switchFadeTime: 0.5
+  useQuestSequence: 0
+  otherRealityTitleText: 'Do this in the other reality:'
+  questSteps: []
   taskDialogues: []
   completionText: {fileID: 2013661760}
   completionMessages:
@@ -29438,6 +29477,12 @@ MonoBehaviour:
   nextScene: Scenes/Levels/Level2
   screenFadeOutTime: 1.5
   screenFadeInTime: 1.5
+  quitGameAtEnd: 0
+  endSound: {fileID: 0}
+  endSoundVolume: 1
+  silenceBeforeEndSound: 1
+  waitAfterEndSound: 1.5
+  stopOtherSoundsAtEnd: 1
 --- !u!114 &1764583454
 MonoBehaviour:
   m_ObjectHideFlags: 0

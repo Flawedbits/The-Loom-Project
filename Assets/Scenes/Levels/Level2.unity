@@ -6041,6 +6041,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
@@ -21622,6 +21623,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
@@ -21900,6 +21902,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
@@ -25787,6 +25790,9 @@ MonoBehaviour:
     taskNumber: 6
   switchDelay: 1
   switchFadeTime: 0.5
+  useQuestSequence: 0
+  otherRealityTitleText: 'Do this in the other reality:'
+  questSteps: []
   taskDialogues:
   - taskNumber: 1
     messages:
@@ -25812,6 +25818,12 @@ MonoBehaviour:
   nextScene: Scenes/Levels/Level2
   screenFadeOutTime: 1.5
   screenFadeInTime: 1.5
+  quitGameAtEnd: 0
+  endSound: {fileID: 0}
+  endSoundVolume: 1
+  silenceBeforeEndSound: 1
+  waitAfterEndSound: 1.5
+  stopOtherSoundsAtEnd: 1
 --- !u!114 &1474149051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25932,6 +25944,36 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 751f469937c74ae7ae97e7a8d6baedb0, type: 3}
   - message: Find a high vantage point
     clip: {fileID: 8300000, guid: 8cee7191fee347ad883864b2a12323e9, type: 3}
+  - message: Our reality teleportation device seems to have worked for small items
+    clip: {fileID: 8300000, guid: e74e179eef2343708fe84afda7fd52e6, type: 3}
+  - message: To test this your next reality is one that is currently in ruin
+    clip: {fileID: 8300000, guid: 6bcc303574dc41708833b643170dd3ca, type: 3}
+  - message: And we would like to see how you can interact with it, maybe even save it
+    clip: {fileID: 8300000, guid: 9083f51bb69a4917a3248a14fa772438, type: 3}
+  - message: You have a mini teleportation device right there in the center
+    clip: {fileID: 8300000, guid: 9cf15452af39402dad88da30e4e3ef1c, type: 3}
+  - message: Use it for any items that may be usefull
+    clip: {fileID: 8300000, guid: f195ccee5fed4f908ef1b8e2701a60d5, type: 3}
+  - message: Nice job blowing that up
+    clip: {fileID: 8300000, guid: 370f929e9e1f4cf09a844b7a174b6e0b, type: 3}
+  - message: Now that big tv seems to be blocking the way
+    clip: {fileID: 8300000, guid: e2862a1df1b34813be37360ec72978aa, type: 3}
+  - message: I wonder what it needs to be unlocked
+    clip: {fileID: 8300000, guid: 4bd515cf971646e8965ac9a32f39adbe, type: 3}
+  - message: Great
+    clip: {fileID: 8300000, guid: 9b80f8582e1c4f3f88265c00a7fcfba7, type: 3}
+  - message: Next you have those 4 tvs
+    clip: {fileID: 8300000, guid: f27d4848dc5c4f82933d9b5a6f2c564b, type: 3}
+  - message: Find a way to turn them off
+    clip: {fileID: 8300000, guid: 4c1cc97a7e4f490d870687659ad6447d, type: 3}
+  - message: And you might be able to save this world
+    clip: {fileID: 8300000, guid: bd954a30d7cb4687b4a2104f062a48b4, type: 3}
+  - message: You have finished the last of our tests
+    clip: {fileID: 8300000, guid: 741193cf58a64e9b8776fee672ca2ae3, type: 3}
+  - message: Thank you for your cooperation
+    clip: {fileID: 8300000, guid: 46e326e920d348bca325b642e609d86c, type: 3}
+  - message: And now, you have outlived your use
+    clip: {fileID: 8300000, guid: 18bfa5b92e124eefac165873634ddcf7, type: 3}
   volume: 1
 --- !u!114 &1474149055
 MonoBehaviour:
@@ -26065,6 +26107,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
@@ -32303,6 +32346,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
@@ -34661,6 +34705,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a1d210c9704309932a8549452b261, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingGlow
+  floatAndSpin: 1
   hoverHeight: 0
   bobAmplitude: 0
   bobFrequency: 0
