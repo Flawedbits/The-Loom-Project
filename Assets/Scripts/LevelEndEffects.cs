@@ -169,7 +169,7 @@ public class LevelEndEffects : MonoBehaviour
             ExplosionEffect.Spawn(explosionEffect, position, effectScale, effectLifetime);
             if (explosionSound != null)
             {
-                AudioSource.PlayClipAtPoint(explosionSound, position, explosionVolume);
+                AudioSource.PlayClipAtPoint(explosionSound, position, explosionVolume * GameVolume.SoundEffects);
             }
 
             Destroy(target);

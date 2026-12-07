@@ -14,6 +14,6 @@ public static class TaskSound
         AudioListener listener = Object.FindFirstObjectByType<AudioListener>();
         Vector3 position = listener != null ? listener.transform.position
             : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-        AudioSource.PlayClipAtPoint(clip, position, volume);
+        AudioSource.PlayClipAtPoint(clip, position, volume * GameVolume.SoundEffects);
     }
 }

@@ -51,7 +51,22 @@ namespace Fragsurf.Movement {
         /// <param name="velocity"></param>
         /// http://www.00jknight.com/blog/unity-character-controller
         
+        private const int resolvePasses = 4;
+
         public static void ResolveCollisions (Collider collider, ref Vector3 origin, ref Vector3 velocity, float rigidbodyPushForce, float velocityMultiplier = 1f, float stepOffset = 0f, ISurfControllable surfer = null) {
+
+            // Several passes: pushing out of one object (a table) can push the player into another
+            // (a chair, a wall). Repeating until nothing overlaps stops the player getting wedged.
+            for (int pass = 0; pass < resolvePasses; pass++) {
+                if (!ResolveCollisionsPass (collider, ref origin, ref velocity, rigidbodyPushForce, velocityMultiplier, pass == 0 ? stepOffset : 0f, surfer))
+                    break;
+            }
+
+        }
+
+        private static bool ResolveCollisionsPass (Collider collider, ref Vector3 origin, ref Vector3 velocity, float rigidbodyPushForce, float velocityMultiplier, float stepOffset, ISurfControllable surfer) {
+
+            bool collided = false;
 
             // manual collision resolving
             int collisionLayerMask = GetGroundLayerMask (collider);
@@ -91,9 +106,11 @@ namespace Fragsurf.Movement {
                     // Step offset
                     if (stepOffset > 0f && surfer != null && surfer.moveData.useStepOffset)
                         if (StepOffset (collider, _colliders [i], ref origin, ref velocity, rigidbodyPushForce, velocityMultiplier, stepOffset, direction, distance, forwardVelocity, surfer, collisionLayerMask))
-                            return;
+                            return true;
 
                     // Handle collision
+                    if (distance > 0.0001f)
+                        collided = true;
                     direction.Normalize ();
                     Vector3 penetrationVector = direction * distance;
                     Vector3 velocityProjected = Vector3.Project (velocity, -direction);
@@ -108,6 +125,8 @@ namespace Fragsurf.Movement {
                 }
 
             }
+
+            return collided;
 
         }
 

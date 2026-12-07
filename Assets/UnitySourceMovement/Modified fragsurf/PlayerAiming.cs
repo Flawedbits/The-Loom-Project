@@ -53,8 +53,8 @@ public class PlayerAiming : MonoBehaviour
 		DecayPunchAngle();
 
 		// Input
-		float xMovement = Input.GetAxisRaw("Mouse X") * horizontalSensitivity * sensitivityMultiplier;
-		float yMovement = -Input.GetAxisRaw("Mouse Y") * verticalSensitivity  * sensitivityMultiplier;
+		float xMovement = Input.GetAxisRaw("Mouse X") * horizontalSensitivity * sensitivityMultiplier * MouseSensitivity.Value;
+		float yMovement = -Input.GetAxisRaw("Mouse Y") * verticalSensitivity  * sensitivityMultiplier * MouseSensitivity.Value;
 
 		// The camera is locked while viewing reality B (unless the goggles allow looking around)
 		if ((QuantumGoggles.IsRealityBActive && !QuantumGoggles.LookAllowedInRealityB) || forcedLook)

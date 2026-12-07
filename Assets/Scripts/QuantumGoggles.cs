@@ -166,6 +166,15 @@ public class QuantumGoggles : MonoBehaviour
 
     private void Update()
     {
+        // The goggles' video sound follows the music slider (it can change in the pause menu).
+        if (realityBVideoPlayer != null && realityBVideoPlayer.audioOutputMode == VideoAudioOutputMode.Direct)
+        {
+            for (ushort track = 0; track < realityBVideoPlayer.audioTrackCount; track++)
+            {
+                realityBVideoPlayer.SetDirectAudioVolume(track, GameVolume.Music);
+            }
+        }
+
         // Picks up changes to the testing toggle made in the Inspector during Play mode.
         LookAllowedInRealityB = allowLookInRealityB || allowMovementInRealityB;
         GrabAllowedInRealityB = allowGrabInRealityB;
@@ -413,6 +422,7 @@ public class QuantumGoggles : MonoBehaviour
         for (ushort track = 0; track < realityBVideoPlayer.audioTrackCount; track++)
         {
             realityBVideoPlayer.SetDirectAudioMute(track, mute);
+            realityBVideoPlayer.SetDirectAudioVolume(track, GameVolume.Music); // goggles ambience: music slider
         }
     }
 

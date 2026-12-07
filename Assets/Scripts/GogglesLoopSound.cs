@@ -71,7 +71,7 @@ public class GogglesLoopSound : MonoBehaviour
             }
         }
 
-        source.volume = currentVolume;
+        source.volume = currentVolume * GameVolume.Music; // music slider
 
         // Fully faded out: stop (or pause, to resume later).
         if (!gogglesOn && currentVolume <= 0f && source.isPlaying)

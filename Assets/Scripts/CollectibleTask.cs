@@ -58,7 +58,7 @@ public class CollectibleTask : MonoBehaviour
 
         if (collectSound != null)
         {
-            AudioSource.PlayClipAtPoint(collectSound, transform.position);
+            AudioSource.PlayClipAtPoint(collectSound, transform.position, GameVolume.SoundEffects);
         }
 
         used = true;

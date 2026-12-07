@@ -51,6 +51,17 @@ namespace Fragsurf.Movement {
         public bool useStepOffset = false;
         public float stepOffset = 0.35f;
 
+        [Header ("Anti-stuck")]
+        [Tooltip ("If the player stays stuck inside furniture/walls, move them to the nearest free spot.")]
+        public bool autoUnstuck = true;
+        [Tooltip ("Seconds the player has to be stuck before being freed.")]
+        public float unstuckAfter = 0.3f;
+        [Tooltip ("How deep (metres) the player must be inside something to count as stuck.")]
+        public float stuckDepth = 0.05f;
+
+        private float _stuckTime;
+        private static readonly Collider[] _stuckOverlaps = new Collider [64];
+
         [Header ("Movement Config")]
         [SerializeField]
         public MovementConfig movementConfig;
@@ -280,6 +291,118 @@ namespace Fragsurf.Movement {
             prevPosition = transform.position;
 
             _colliderObject.transform.rotation = Quaternion.identity;
+
+            CheckStuck ();
+
+        }
+
+        // --- Anti-stuck ----------------------------------------------------------------------
+
+        private void CheckStuck () {
+
+            if (!autoUnstuck || _collider == null || !_collider.enabled || Time.deltaTime <= 0f)
+                return;
+
+            int mask = SurfPhysics.GetGroundLayerMask (_collider);
+            Bounds bounds = _collider.bounds;
+            Vector3 centreOffset = bounds.center - transform.position;
+            Vector3 halfSize = bounds.extents;
+
+            if (!IsDeepInside (transform.position, centreOffset, halfSize, mask)) {
+                _stuckTime = 0f;
+                return;
+            }
+
+            _stuckTime += Time.deltaTime;
+            if (_stuckTime < unstuckAfter)
+                return;
+
+            _stuckTime = 0f;
+            if (FindFreeSpot (transform.position, centreOffset, halfSize, mask, out Vector3 freeSpot)) {
+                moveData.origin = freeSpot;
+                transform.position = freeSpot;
+                prevPosition = freeSpot;
+                moveData.velocity = new Vector3 (0f, Mathf.Max (0f, moveData.velocity.y), 0f);
+                Debug.Log ($"SurfCharacter: '{name}' was stuck; moved to a free spot.", this);
+            }
+
+        }
+
+        // Ignores triggers, the player's own colliders and loose physics objects (they get pushed away).
+        private bool IgnoreForStuck (Collider other) {
+
+            if (other == null || other == _collider || other.isTrigger || other.transform.IsChildOf (transform))
+                return true;
+
+            Rigidbody body = other.attachedRigidbody;
+            if (body != null && !body.isKinematic)
+                return true;
+
+            return other.GetComponentInParent<SurfCharacter> () != null;
+
+        }
+
+        private bool IsDeepInside (Vector3 position, Vector3 centreOffset, Vector3 halfSize, int mask) {
+
+            int count = Physics.OverlapBoxNonAlloc (position + centreOffset, halfSize, _stuckOverlaps,
+                Quaternion.identity, mask, QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < count; i++) {
+                Collider other = _stuckOverlaps [i];
+                if (IgnoreForStuck (other))
+                    continue;
+
+                if (Physics.ComputePenetration (_collider, _collider.transform.position, _collider.transform.rotation,
+                        other, other.transform.position, other.transform.rotation, out _, out float depth) &&
+                    depth > stuckDepth)
+                    return true;
+            }
+
+            return false;
+
+        }
+
+        private bool IsFree (Vector3 position, Vector3 centreOffset, Vector3 halfSize, int mask) {
+
+            // Slightly smaller than the player, so standing on the floor or touching a wall still counts as free.
+            Vector3 checkSize = Vector3.Max (halfSize - Vector3.one * 0.02f, Vector3.one * 0.01f);
+            int count = Physics.OverlapBoxNonAlloc (position + centreOffset, checkSize,
+                _stuckOverlaps, Quaternion.identity, mask, QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < count; i++) {
+                if (!IgnoreForStuck (_stuckOverlaps [i]))
+                    return false;
+            }
+
+            return true;
+
+        }
+
+        // Looks straight up first (e.g. on top of the table), then in growing circles around.
+        private bool FindFreeSpot (Vector3 start, Vector3 centreOffset, Vector3 halfSize, int mask, out Vector3 freeSpot) {
+
+            for (float up = 0.1f; up <= 2.51f; up += 0.1f) {
+                freeSpot = start + Vector3.up * up;
+                if (IsFree (freeSpot, centreOffset, halfSize, mask))
+                    return true;
+            }
+
+            float[] radii = { 0.3f, 0.6f, 1f, 1.5f, 2f, 3f };
+            float[] heights = { 0f, 0.4f, 1f };
+            foreach (float radius in radii) {
+                foreach (float height in heights) {
+                    for (int step = 0; step < 12; step++) {
+                        float angle = step * 30f * Mathf.Deg2Rad;
+                        Vector3 offset = new Vector3 (Mathf.Cos (angle), 0f, Mathf.Sin (angle)) * radius;
+                        freeSpot = start + offset + Vector3.up * height;
+                        if (IsFree (freeSpot, centreOffset, halfSize, mask))
+                            return true;
+                    }
+                }
+            }
+
+            freeSpot = start;
+            return false;
 
         }
         

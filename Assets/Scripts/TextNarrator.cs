@@ -50,6 +50,11 @@ public class TextNarrator : MonoBehaviour
 
     private void Update()
     {
+        if (voiceSource != null)
+        {
+            voiceSource.volume = volume * GameVolume.SoundEffects; // follows the SFX slider live
+        }
+
         // Follow the pause menu (timeScale 0) so the voice stops and resumes with the game.
         bool gamePaused = Time.timeScale <= 0f;
         if (gamePaused)
@@ -92,7 +97,7 @@ public class TextNarrator : MonoBehaviour
 
         voiceSource.Stop();
         voiceSource.clip = clip;
-        voiceSource.volume = volume;
+        voiceSource.volume = volume * GameVolume.SoundEffects;
         voiceSource.Play();
     }
 

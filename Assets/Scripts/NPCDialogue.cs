@@ -94,7 +94,7 @@ public class NPCDialogue : MonoBehaviour
         voiceSource.minDistance = fullVolumeDistance;
         voiceSource.maxDistance = Mathf.Max(hearingDistance, fullVolumeDistance + 0.1f);
         voiceSource.dopplerLevel = 0f;
-        voiceSource.volume = voiceVolume;
+        voiceSource.volume = voiceVolume * GameVolume.SoundEffects;
     }
 
     private AudioClip CurrentVoice()
@@ -125,7 +125,7 @@ public class NPCDialogue : MonoBehaviour
         }
 
         voiceSource.clip = clip;
-        voiceSource.volume = voiceVolume;
+        voiceSource.volume = voiceVolume * GameVolume.SoundEffects;
         voiceSource.Play();
 
         if (keepTextWhileVoicePlays)
@@ -139,6 +139,8 @@ public class NPCDialogue : MonoBehaviour
         // Voice pauses with the game (pause menu sets timeScale to 0).
         if (voiceSource != null)
         {
+            voiceSource.volume = voiceVolume * GameVolume.SoundEffects; // follows the SFX slider live
+
             if (Time.timeScale <= 0f && voiceSource.isPlaying)
             {
                 voiceSource.Pause();

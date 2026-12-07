@@ -203,7 +203,7 @@ public class ItemTeleporter : MonoBehaviour
 
         if (teleportSound != null)
         {
-            AudioSource.PlayClipAtPoint(teleportSound, item.position, soundVolume);
+            AudioSource.PlayClipAtPoint(teleportSound, item.position, soundVolume * GameVolume.SoundEffects);
         }
 
         // Reality A -> reality B: every part of the item moves to the RealityB layer
@@ -224,7 +224,7 @@ public class ItemTeleporter : MonoBehaviour
 
         if (arriveSound != null)
         {
-            AudioSource.PlayClipAtPoint(arriveSound, destination.position, soundVolume);
+            AudioSource.PlayClipAtPoint(arriveSound, destination.position, soundVolume * GameVolume.SoundEffects);
         }
 
         if (task != null && taskUI != null)

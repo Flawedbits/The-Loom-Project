@@ -13,6 +13,8 @@ public class MainMenu : MonoBehaviour
     public GameObject controlsUi;
     public TMP_Text[] text;
     public Image[] image;
+    [Tooltip("Extra things that fade out when Play is clicked (Raw Images, Images, Texts...).")]
+    public Graphic[] fadeOutOnPlay = new Graphic[0];
 
     public static bool settingsOpen = false;
     public static bool gameStarted = false;
@@ -32,6 +34,13 @@ public class MainMenu : MonoBehaviour
         StartCoroutine(fadeInOut.FadeTextProOut(text[1], 1f));
         StartCoroutine(fadeInOut.FadeTextProOut(text[2], 1f));
         StartCoroutine(fadeInOut.FadeTextProOut(text[3], 1f));
+        foreach (Graphic graphic in fadeOutOnPlay)
+        {
+            if (graphic != null)
+            {
+                StartCoroutine(FadeGraphicOut(graphic, 1f));
+            }
+        }
 
         controlsUi.SetActive(true);
 
@@ -47,6 +56,23 @@ public class MainMenu : MonoBehaviour
         StartCoroutine(fadeInOut.FadeTextProInAndOut(text[8], 1f, 2f, 1f));
 
         StartCoroutine(fadeInOut.LoadScene(5f));
+    }
+
+    private static IEnumerator FadeGraphicOut(Graphic graphic, float duration)
+    {
+        Color color = graphic.color;
+        float startAlpha = color.a;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            color.a = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / duration));
+            graphic.color = color;
+            yield return null;
+        }
+
+        color.a = 0f;
+        graphic.color = color;
     }
 
     public void Choose()

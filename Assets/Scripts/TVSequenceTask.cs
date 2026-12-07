@@ -261,7 +261,7 @@ public class TVSequenceTask : MonoBehaviour
     {
         if (clip != null)
         {
-            AudioSource.PlayClipAtPoint(clip, position, soundVolume);
+            AudioSource.PlayClipAtPoint(clip, position, soundVolume * GameVolume.SoundEffects);
         }
     }
 }

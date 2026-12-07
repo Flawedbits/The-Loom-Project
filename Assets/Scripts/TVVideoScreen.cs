@@ -158,7 +158,7 @@ public class TVVideoScreen : MonoBehaviour
             audioSource.minDistance = fullVolumeDistance;
             audioSource.maxDistance = Mathf.Max(hearingDistance, fullVolumeDistance + 0.1f);
             audioSource.dopplerLevel = 0f;
-            audioSource.volume = volume;
+            audioSource.volume = volume * GameVolume.SoundEffects;
 
             player.audioOutputMode = VideoAudioOutputMode.AudioSource;
             player.controlledAudioTrackCount = 1;
@@ -271,7 +271,7 @@ public class TVVideoScreen : MonoBehaviour
 
         if (audioSource != null)
         {
-            audioSource.volume = volume;
+            audioSource.volume = volume * GameVolume.SoundEffects;
         }
     }
 

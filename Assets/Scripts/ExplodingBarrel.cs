@@ -157,7 +157,7 @@ public class ExplodingBarrel : MonoBehaviour
 
         if (explosionSound != null)
         {
-            AudioSource.PlayClipAtPoint(explosionSound, position, explosionVolume);
+            AudioSource.PlayClipAtPoint(explosionSound, position, explosionVolume * GameVolume.SoundEffects);
         }
 
         if (destroyFences)

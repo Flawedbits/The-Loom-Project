@@ -30,10 +30,10 @@ public class CollisionSounds : MonoBehaviour
 					if (other.gameObject.tag == "Glass")
 					{
 						AudioClip randomGlassAudio = glassAudios[Random.Range(0, glassAudios.Length)];
-						AudioSource.PlayClipAtPoint(randomGlassAudio, transform.position, volume * glassVolumePerc);
+						AudioSource.PlayClipAtPoint(randomGlassAudio, transform.position, GameVolume.SoundEffects * glassVolumePerc);
 					}
 					AudioClip randomSoftAudio = crateSoftAudios[Random.Range(0, crateSoftAudios.Length)];
-					AudioSource.PlayClipAtPoint(randomSoftAudio, transform.position, volume);
+					AudioSource.PlayClipAtPoint(randomSoftAudio, transform.position, GameVolume.SoundEffects);
 				}
 			}
         }

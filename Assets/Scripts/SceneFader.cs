@@ -70,7 +70,7 @@ public class SceneFader : MonoBehaviour
             player.spatialBlend = 0f;
             player.ignoreListenerPause = true;
             player.ignoreListenerVolume = false;
-            player.volume = volume;
+            player.volume = volume * GameVolume.SoundEffects;
             player.PlayOneShot(sound);
             soundLength = sound.length;
         }
